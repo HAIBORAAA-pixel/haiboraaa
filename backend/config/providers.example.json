@@ -1,0 +1,67 @@
+{
+  "_comment": "Copy to config/providers.json and edit. API keys are NEVER stored here \u2014 only the NAME of the environment variable that holds them. A provider is used only if billing is 'local', or billing is 'free' AND freeVerified is true (set it to true only after you verified the free tier yourself \u2014 see docs/SETUP-WINDOWS.md). Anything else needs a per-task owner approval.",
+  "providers": [
+    {
+      "id": "omniroute",
+      "baseUrl": "http://127.0.0.1:20128/v1",
+      "apiKeyEnv": "OMNIROUTE_API_KEY",
+      "billing": "free",
+      "freeVerified": false,
+      "verifiedNote": "Set freeVerified=true only after: (1) OmniRoute settings freeAccessPolicy=strict, (2) OMNIROUTE_AUTO_FREE_FALLBACK_TO_FULL_POOL is NOT true, (3) every connected account is a no-billing free tier. The :free model suffix makes OmniRoute fail closed (HTTP 503) when no free model is available, which Office Studio treats as quota exhausted and fails over.",
+      "priority": 1,
+      "maxConcurrency": 3,
+      "timeoutMs": 120000,
+      "models": {
+        "default": "auto/chat:free",
+        "coding": "auto/coding:free",
+        "reasoning": "auto/reasoning:free",
+        "creative": "auto/chat:free",
+        "general": "auto/chat:free",
+        "vision": "auto/vision:free"
+      }
+    },
+    {
+      "id": "gemini-direct",
+      "enabled": false,
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "apiKeyEnv": "GEMINI_API_KEY",
+      "billing": "free",
+      "freeVerified": false,
+      "verifiedNote": "OmniRoute's strict mode EXCLUDES Gemini (its catalog has no hardStopGuaranteed for Gemini). Use this direct entry instead, and only set enabled=true + freeVerified=true after confirming in https://aistudio.google.com/projects that the key's project shows Billing Tier = Free (NO billing account linked). Without a billing account Google cannot charge; requests beyond the free limits return 429. Free-tier prompts may be used by Google to improve products \u2014 do not send personal data (local-only tasks never go here).",
+      "priority": 2,
+      "maxConcurrency": 2,
+      "timeoutMs": 120000,
+      "models": {
+        "default": "gemini-2.5-flash",
+        "coding": "gemini-2.5-flash",
+        "reasoning": "gemini-2.5-flash",
+        "general": "gemini-2.5-flash-lite"
+      }
+    },
+    {
+      "id": "llamacpp",
+      "baseUrl": "http://127.0.0.1:8080/v1",
+      "billing": "local",
+      "priority": 9,
+      "maxConcurrency": 1,
+      "timeoutMs": 300000,
+      "models": {
+        "default": "local"
+      }
+    }
+  ],
+  "allowCommands": [
+    "node",
+    "npm",
+    "python",
+    "py",
+    "pytest",
+    "git"
+  ],
+  "scheduler": {
+    "concurrency": 2,
+    "tickMs": 1000,
+    "leaseMs": 60000,
+    "minFreeMemMb": 2048
+  }
+}

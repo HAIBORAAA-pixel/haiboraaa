@@ -1,0 +1,9 @@
+node_modules/
+backend/data/
+backend/workspace/
+backend/config/providers.json
+backend/config/mcp-clients.json
+.env
+*.db
+*.db-wal
+*.db-shm

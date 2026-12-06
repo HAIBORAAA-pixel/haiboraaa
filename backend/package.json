@@ -1,0 +1,25 @@
+{
+  "name": "office-studio-core",
+  "version": "0.1.0",
+  "description": "Office Studio 3D \u2014 headless AI company backend: Chief Intelligence, Persistent Task Engine, free-only model gateway with failover, mandatory review, approvals, memory, audit log and MCP server.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "office-studio": "src/cli.js"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/cli.js serve",
+    "mcp": "node --disable-warning=ExperimentalWarning src/mcp/server.js",
+    "status": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/cli.js status",
+    "doctor": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/cli.js doctor",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 \"test/*.test.js\"",
+    "demo": "node --disable-warning=ExperimentalWarning scripts/demo.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}
