@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "office-studio": {
+      "command": "node",
+      "args": [
+        "--disable-warning=ExperimentalWarning",
+        "C:\\Users\\YOU\\path\\to\\haiboraaa\\backend\\src\\mcp\\server.js",
+        "--client",
+        "claude-desktop"
+      ]
+    }
+  }
+}

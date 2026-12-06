@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Office Studio — Company Monitor</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --line:#262b36; --text:#e6e8ee; --muted:#8b93a7; --ok:#3ecf8e; --warn:#f5a524; --bad:#f25f5c; --info:#5b9cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:16px; padding:14px 20px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  header .pill { margin-left:auto; }
+  main { display:grid; grid-template-columns: 2fr 1fr; gap:16px; padding:16px 20px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; min-width:0; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 10px; font-weight:600; }
+  .agents { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; }
+  .agent { border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .agent b { display:block; font-size:13px; }
+  .agent small { color:var(--muted); display:block; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; border:1px solid var(--line); color:var(--muted); }
+  .s-idle{color:var(--muted)} .s-running,.s-reviewing,.s-in_review{color:var(--info);border-color:var(--info)}
+  .s-approved,.s-healthy{color:var(--ok);border-color:var(--ok)} .s-waiting_for_model,.s-changes_requested,.s-needs_review,.s-rate_limited{color:var(--warn);border-color:var(--warn)}
+  .s-failed,.s-needs_owner,.s-blocked,.s-quota_exhausted,.s-auth{color:var(--bad);border-color:var(--bad)}
+  table { width:100%; border-collapse:collapse; }
+  td, th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; font-size:12px; }
+  .feed { max-height:420px; overflow:auto; font:12px/1.5 ui-monospace, Consolas, monospace; color:var(--muted); }
+  .feed div { border-bottom:1px dashed var(--line); padding:3px 0; }
+  .empty { color:var(--muted); font-style:italic; }
+  .full { grid-column:1 / -1; }
+  @media (max-width: 900px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Office Studio — Company Monitor</h1>
+  <span id="policy" class="pill">…</span>
+  <span id="conn" class="pill">connecting…</span>
+</header>
+<main>
+  <section><h2>Employees</h2><div id="agents" class="agents"></div></section>
+  <section><h2>Model providers (zero-cost policy)</h2><table><thead><tr><th>Provider</th><th>Billing</th><th>Policy</th><th>State</th></tr></thead><tbody id="providers"></tbody></table>
+    <h2 style="margin-top:16px">Owner approvals pending</h2><div id="approvals" class="empty">none</div></section>
+  <section><h2>Tasks</h2><table><thead><tr><th>Task</th><th>Agent</th><th>Step</th><th>Status</th></tr></thead><tbody id="tasks"></tbody></table></section>
+  <section><h2>Live events</h2><div id="feed" class="feed"></div></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" })[c]);
+const pill = (s) => `<span class="pill s-${esc(s)}">${esc(s)}</span>`;
+
+async function refresh() {
+  try {
+    const [status, tasks] = await Promise.all([fetch("api/status").then(r => r.json()), fetch("api/tasks").then(r => r.json())]);
+    $("policy").textContent = "STRICT ZERO-COST";
+    $("agents").innerHTML = status.agents.map(a => `<div class="agent"><b>${esc(a.name)}</b><small>${esc(a.role)}</small>
+      <div style="margin-top:6px">${pill(a.state)}</div>
+      ${a.currentTask ? `<small style="margin-top:4px">${esc(a.currentTask.title)} · step ${a.currentTask.step}/${a.currentTask.steps}</small>` : ""}
+      <small>model: ${esc(a.lastModel ?? "—")}</small></div>`).join("");
+    $("providers").innerHTML = status.providers.length ? status.providers.map(p => `<tr><td>${esc(p.id)}</td><td>${esc(p.billing)}</td>
+      <td>${p.allowed ? pill("healthy").replace(">healthy<", ">allowed<") : `<span class="pill s-failed" title="${esc(p.reason)}">refused</span>`}</td><td>${pill(p.state)}</td></tr>`).join("")
+      : `<tr><td colspan="4" class="empty">No providers configured — copy config/providers.example.json to config/providers.json</td></tr>`;
+    $("approvals").textContent = status.pendingApprovals ? `${status.pendingApprovals} pending` : "none";
+    $("tasks").innerHTML = tasks.length ? tasks.slice(0, 50).map(t => `<tr><td>${esc(t.title)}<br><small style="color:var(--muted)">${esc(t.id)}</small></td>
+      <td>${esc(t.assignedAgent)}</td><td>${t.plan.length ? Math.min(t.currentStep + 1, t.plan.length) + "/" + t.plan.length : "—"}</td><td>${pill(t.status)}</td></tr>`).join("")
+      : `<tr><td colspan="4" class="empty">No tasks yet</td></tr>`;
+  } catch (e) { $("conn").textContent = "backend unreachable"; }
+}
+
+function connect() {
+  const es = new EventSource("api/events");
+  es.onopen = () => { $("conn").textContent = "live"; $("conn").className = "pill s-approved"; };
+  es.onerror = () => { $("conn").textContent = "reconnecting…"; $("conn").className = "pill s-waiting_for_model"; };
+  es.onmessage = (m) => {
+    const e = JSON.parse(m.data);
+    const line = document.createElement("div");
+    const t = new Date(e.at ?? Date.now()).toLocaleTimeString();
+    line.textContent = `${t}  ${e.kind}  ${e.type ?? e.action ?? ""}  ${e.taskId ?? e.provider ?? ""}${e.model ? "  " + e.model : ""}`;
+    $("feed").prepend(line);
+    while ($("feed").childElementCount > 200) $("feed").lastChild.remove();
+    refresh();
+  };
+}
+refresh(); connect(); setInterval(refresh, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "_comment": "Copy to config/mcp-clients.json. Per-client MCP permission profiles. Personal memory is never in memoryScopes — it needs an explicit owner grant to 'mcp:<client>'. No client can ever approve sensitive actions.",
+  "claude-desktop": {
+    "read": true,
+    "createTask": true,
+    "submitReview": true,
+    "memoryScopes": ["company", "project", "task", "agent"],
+    "maxTaskPriority": 3
+  }
+}
