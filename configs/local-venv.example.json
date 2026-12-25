@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "blender": {
+      "command": "/ABSOLUTE/PATH/TO/THIS/REPO/.venv/bin/mcp-for-blender",
+      "args": []
+    }
+  }
+}

@@ -1,0 +1,4 @@
+# Add to ~/.codex/config.toml (or run: codex mcp add blender -- uvx mcp-for-blender)
+[mcp_servers.blender]
+command = "uvx"
+args = ["mcp-for-blender"]

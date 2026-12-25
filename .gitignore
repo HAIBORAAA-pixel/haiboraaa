@@ -1,0 +1,39 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# macOS
+.DS_Store
+
+src/blender_mcp/config.py
+
+local_tests/
+/test_*.py
+.pytest_cache/
+
+supabase/
+
+# NOTE(haiboraaa install): upstream ignored the whole scripts/ folder, but this
+# checkout ships scripts/setup_local.* and scripts/verify_mcp.py on purpose.
+
+# Legacy PyPI shim — built and published separately, see runbook
+legacy-shim/
+
+# Secrets: Premium keys live only as Edge Function secrets
+.env
+.env.*
+supabase/.env
+supabase/.temp/
+*.pem
+*.key
+.secrets/
+
+# Local eval harness (see evals/README.md)
+evals/
